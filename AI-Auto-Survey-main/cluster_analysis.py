@@ -9,35 +9,54 @@ from openai import OpenAI
 from collections import defaultdict
 import matplotlib.pyplot as plt
 import pandas as pd
-import subprocess  
-import matplotlib.font_manager as fm  # 👑 新增：引入字体管理器
-# ==========================================
-# 架构师新增：自动化字体装填逻辑 (终极修复版)
-# ==========================================
+import subprocess
+import matplotlib.font_manager as fm
+
+
+def choose_available_font(candidates):
+    for font_name in candidates:
+        try:
+            fm.findfont(font_name, fallback_to_default=False)
+            return font_name
+        except ValueError:
+            continue
+    return None
+
+
 def setup_fonts():
-    # 检测是否在 GitHub Actions 云端运行
+    candidates = [
+        "PingFang SC",
+        "Heiti SC",
+        "Songti SC",
+        "Arial Unicode MS",
+        "Noto Sans CJK SC",
+        "WenQuanYi Micro Hei",
+        "Microsoft YaHei",
+        "SimHei",
+    ]
+
     if os.getenv('GITHUB_ACTIONS') == 'true':
         try:
-            # 1. 让 Linux 系统下载字体
             subprocess.run(['sudo', 'apt-get', 'update'], check=True, capture_output=True)
             subprocess.run(['sudo', 'apt-get', 'install', '-y', 'fonts-wqy-microhei'], check=True, capture_output=True)
-            
-            # 2. 强制 Matplotlib 读取刚刚装好的字体文件！
+
             font_path = '/usr/share/fonts/truetype/wqy/wqy-microhei.ttc'
             if os.path.exists(font_path):
                 fm.fontManager.addfont(font_path)
-            
-            # 3. 设置使用该字体
-            plt.rcParams['font.sans-serif'] = ['WenQuanYi Micro Hei']
         except Exception as e:
             print(f"⚠️ 字体安装失败，图表可能缺失中文: {e}")
+
+    chosen = choose_available_font(candidates)
+    if chosen:
+        plt.rcParams['font.sans-serif'] = [chosen, 'DejaVu Sans']
     else:
-        # 本地环境：保留组员原本习惯使用的字体
-        plt.rcParams['font.sans-serif'] = ['SimHei', 'Microsoft YaHei']
-    
+        plt.rcParams['font.sans-serif'] = ['DejaVu Sans']
+        print("⚠️ 未找到中文字体，图表中文可能显示为方框。")
+
     # 解决负号显示问题
     plt.rcParams['axes.unicode_minus'] = False
-# 1. 优先初始化字体
+
+
 setup_fonts()
 # ==========================================
 # 2. 初始化环境变量
