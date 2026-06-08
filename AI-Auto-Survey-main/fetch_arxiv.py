@@ -47,6 +47,7 @@ from utils import (
     save_json,
     setup_logger,
 )
+from project_workspace import resolve_project_config
 
 # ============================================================
 # 配置加载
@@ -640,7 +641,7 @@ def fetch_papers(
             if incremental:
                 last_fetch_file = incr_cfg.get("last_fetch_file", "data/.last_fetch")
                 Path(last_fetch_file).parent.mkdir(parents=True, exist_ok=True)
-                with open(last_fetch_file, "w") as f:
+                with open(last_fetch_file, "w", encoding="utf-8") as f:
                     f.write(datetime.now(timezone.utc).isoformat())
                 if logger:
                     logger.info("已更新抓取时间戳: %s", last_fetch_file)
@@ -686,7 +687,10 @@ def fetch_papers(
     # --- 多轮抓取 ---
     rate_limiter = RateLimiter(min_interval=arxiv_cfg.get("request_delay", 4.0))
     all_new_papers = []
-    batch_size = arxiv_cfg.get("batch_size", 80)
+    batch_size = int(arxiv_cfg.get("batch_size", 80) or 80)
+    target_papers = int(arxiv_cfg.get("target_papers", 120) or 120)
+    if incremental and lookback_days and lookback_days >= 365:
+        batch_size = max(batch_size, min(target_papers, 160))
     years_back = arxiv_cfg["years_back"]
 
     # 搜索策略
@@ -701,7 +705,7 @@ def fetch_papers(
             {
                 "name": "按相关性排序（补充）",
                 "sort_by": arxiv.SortCriterion.Relevance,
-                "max_results": min(batch_size, 50),
+                "max_results": batch_size,
             },
         ]
     else:
@@ -765,8 +769,8 @@ def fetch_papers(
             logger.info("  返回 %d 篇，过滤后保留 %d 篇（累计新增 %d 篇）",
                         len(batch), valid_count, len(all_new_papers))
 
-        # 如果已经足够多了，提前停止
-        if len(all_new_papers) >= 80:
+        # 如果已经达到项目目标数量，提前停止。
+        if len(dedup_by_key(all_new_papers, "arxiv_id")) >= target_papers:
             break
 
     # --- 内部去重 ---
@@ -774,6 +778,10 @@ def fetch_papers(
     if logger:
         logger.info("新抓取论文内部去重: %d → %d 篇",
                     len(all_new_papers), len(new_papers))
+    if len(new_papers) > target_papers:
+        if logger:
+            logger.info("按项目目标篇数截断: %d → %d 篇", len(new_papers), target_papers)
+        new_papers = new_papers[:target_papers]
 
     # --- HTML 内容增强（在合并前对新论文做）---
     if enrich_html and new_papers:
@@ -801,7 +809,7 @@ def fetch_papers(
         if incremental:
             last_fetch_file = incr_cfg.get("last_fetch_file", "data/.last_fetch")
             Path(last_fetch_file).parent.mkdir(parents=True, exist_ok=True)
-            with open(last_fetch_file, "w") as f:
+            with open(last_fetch_file, "w", encoding="utf-8") as f:
                 f.write(datetime.now(timezone.utc).isoformat())
             if logger:
                 logger.info("已更新抓取时间戳: %s", last_fetch_file)
@@ -887,8 +895,8 @@ def main():
     )
     args = parser.parse_args()
 
-    # 加载配置
-    config = load_config(args.config)
+    # 加载配置。项目配置中的相对路径以 project.yaml 所在目录为准。
+    config = resolve_project_config(args.config)
 
     # 命令行 --proxy 覆盖配置文件中的代理设置
     if args.proxy:

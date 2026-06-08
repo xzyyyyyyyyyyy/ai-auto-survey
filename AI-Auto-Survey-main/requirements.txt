@@ -2,9 +2,12 @@
 # 1. 数据工程模块 (Data Fetching & Parsing)
 # ==========================================
 arxiv==2.1.0
+feedparser
+legacy-cgi; python_version >= "3.13"
 requests
 beautifulsoup4
 PyYAML
+tqdm
 
 # ==========================================
 # 2. LLM 结构化提取模块 (Information Extraction)
@@ -18,6 +21,7 @@ python-dotenv
 # ==========================================
 matplotlib
 seaborn
+altair
 
 # ==========================================
 # 4. 架构师 Web 展示模块 (Dashboard)

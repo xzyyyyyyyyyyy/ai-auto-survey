@@ -1,24 +1,47 @@
-# 过滤本地开发环境
+# Python / local development
 .idea/
 .venv/
 __pycache__/
+*.py[cod]
 .DS_Store
 
-# 过滤密钥和本地运行状态
+# Secrets and local runtime state
 .env
 .env.*
 !.env.example
+.app_state.json
+.pipeline_jobs/
+logs/
+
+# Local root-level generated databases
 database/*.db
 database/*.sqlite
 database/*.sqlite3
 
-# 过滤日志和临时产物
-logs/
+# Legacy temporary report output
 output/*
-!output/.gitkeep 
+!output/.gitkeep
 
-# 保留课程演示所需的静态样例数据，其他临时数据默认忽略
+# Keep the bundled root demo data, ignore other ad-hoc root data.
 data/*
 !data/.gitkeep
 !data/paper_cards.jsonl
 !data/papers_raw.json
+
+# Project workspaces
+# The default rag-llm project is intentionally committed as the demo project.
+projects/*
+!projects/rag-llm/
+!projects/rag-llm/**
+
+# Do not commit local project runtime state.
+projects/**/logs/
+projects/**/.pipeline_jobs/
+projects/**/*.tmp
+
+# Generated project databases can be rebuilt from JSONL cards.
+projects/**/database/*.db
+projects/**/database/*.sqlite
+projects/**/database/*.sqlite3
+!projects/rag-llm/database/
+!projects/rag-llm/database/papers.db
