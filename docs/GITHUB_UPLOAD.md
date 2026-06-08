@@ -6,7 +6,7 @@
 
 1. 打开目标仓库页面。
 2. 点击 `Add file` -> `Upload files`。
-3. 上传 `AI-Auto-Survey-main/` 目录中的项目文件。
+3. 上传仓库根目录中的项目文件，不要再套一层 `AI-Auto-Survey-main/` 文件夹。
 4. 不要上传 `.venv/`、`.app_state.json`、`.pipeline_jobs/`、测试项目和压缩包。
 5. 提交前检查文件列表，确认没有真实 API Key。
 
@@ -16,10 +16,11 @@
 
 ```bash
 git status --short
-git add AI-Auto-Survey-main .gitignore
+git add .
 git commit -m "Polish projectized auto survey app"
+git branch -M main
 git remote -v
-git push
+git push -u origin main
 ```
 
 如果目标仓库属于别人，通常需要对方把你加入协作者，或者你先 fork 仓库后再提交 Pull Request。

@@ -1,2 +1,49 @@
+# Python / local development
+.idea/
+.venv/
+__pycache__/
+*.py[cod]
 .DS_Store
 AI-Auto-Survey-test-package-*.zip
+AI-Auto-Survey-main/
+
+# Secrets and local runtime state
+.env
+.env.*
+!.env.example
+.app_state.json
+.pipeline_jobs/
+logs/
+
+# Local root-level generated databases
+database/*.db
+database/*.sqlite
+database/*.sqlite3
+
+# Legacy temporary report output
+output/*
+!output/.gitkeep
+
+# Keep the bundled root demo data, ignore other ad-hoc root data.
+data/*
+!data/.gitkeep
+!data/paper_cards.jsonl
+!data/papers_raw.json
+
+# Project workspaces
+# The default rag-llm project is intentionally committed as the demo project.
+projects/*
+!projects/rag-llm/
+!projects/rag-llm/**
+
+# Do not commit local project runtime state.
+projects/**/logs/
+projects/**/.pipeline_jobs/
+projects/**/*.tmp
+
+# Generated project databases can be rebuilt from JSONL cards.
+projects/**/database/*.db
+projects/**/database/*.sqlite
+projects/**/database/*.sqlite3
+!projects/rag-llm/database/
+!projects/rag-llm/database/papers.db

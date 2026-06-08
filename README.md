@@ -25,7 +25,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\run.ps1
 也可以在 PowerShell 里手动执行：
 
 ```powershell
-cd C:\Users\你的用户名\Desktop\AI-Auto-Survey-main
+cd C:\Users\你的用户名\Desktop\ai-auto-survey
 py -3 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe database\db_manager.py --config projects\rag-llm\project.yaml
