@@ -1,8 +1,10 @@
-# AI 自动化文献综述系统
+# ai-auto-survey · AI 自动化文献综述
 
-这是一个项目化的自动化综述生成与展示系统。项目会根据每个综述项目的主题和检索范围从 arXiv 抓取论文，调用大模型提取 11 个结构化字段，再生成趋势图、方法对比表、研究空白和综述报告，最后通过 Streamlit 中文 SaaS 后台展示。
+按主题从 arXiv 抓取论文，用大模型抽取结构化字段，自动生成趋势图、方法对比、研究空白和完整综述，并在 Streamlit 后台展示。
 
-## 功能概览
+> 状态：可用。内置离线演示项目（RAG + LLM 方向，141 篇论文），不联网、不填 API Key 也能看到完整效果。
+
+## 功能
 
 - 项目化管理综述主题、关键词、arXiv 分类和检索时间跨度。
 - 自动抓取 arXiv 论文，调用 DeepSeek 抽取结构化字段。
@@ -10,7 +12,7 @@
 - 内置 `projects/rag-llm/` 默认演示项目，离线也能查看完整效果。
 - Windows 提供双击启动脚本，macOS/Linux 可用命令行启动。
 
-## 本地启动
+## 快速开始
 
 ### Windows 推荐方式
 
@@ -25,7 +27,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\run.ps1
 也可以在 PowerShell 里手动执行：
 
 ```powershell
-cd C:\Users\你的用户名\Desktop\ai-auto-survey
+cd ai-auto-survey
 py -3 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe database\db_manager.py --config projects\rag-llm\project.yaml
@@ -83,7 +85,26 @@ DEEPSEEK_MODEL=deepseek-v4-flash
 
 页面标题右侧的“自动搜索并生成综述”会联网抓取 arXiv 并调用 DeepSeek；未填写 API Key 时不会启动真实更新。
 
+## 项目结构
+
+```
+app.py                  Streamlit 后台入口
+project_workspace.py    综述项目的创建、配置与切换
+fetch_arxiv.py          arXiv 检索与抓取
+generate_cards.py       调用大模型抽取 11 个结构化字段
+evaluate_cards.py       抽取质量评估（字段缺失率、领域分布）
+cluster_analysis.py     分类体系、趋势分析、研究空白与综述正文生成
+visualize.py            趋势图与对比图
+database/               SQLite 数据管理
+projects/rag-llm/       默认演示项目
+.github/workflows/      每周自动更新（daily_update.yml）
+```
+
 ## 文档
 
 - [项目结构](docs/PROJECT_STRUCTURE.md)
 - [GitHub 上传说明](docs/GITHUB_UPLOAD.md)
+
+## 许可证
+
+暂未指定许可证。
